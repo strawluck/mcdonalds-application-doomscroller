@@ -1,0 +1,17 @@
+# Virtual environment — recreated locally from requirements.txt
+.venv/
+venv/
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS junk
+.DS_Store
+
+# Editor / tool config
+.vscode/
+.idea/
+.claude/
+.cursor/
