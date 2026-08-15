@@ -15,3 +15,6 @@ __pycache__/
 .idea/
 .claude/
 .cursor/
+
+# Auto-downloaded chromedriver (platform-specific, fetched on first run)
+.driver/

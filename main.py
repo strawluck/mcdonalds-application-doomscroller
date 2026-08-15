@@ -7,7 +7,7 @@ from browser import open_mcdonalds_application, close_application_window
 from sound import SoundLoop
 
 
-SOUND_PATH = Path(__file__).parent / "assets" / "mcdonalds-beep.m4a"
+SOUND_PATH = Path(__file__).parent / "assets" / "mcdonalds-beep.wav"
 
 # colors are BGR (OpenCV's convention), not RGB
 EYE_COLOR = (140, 50, 20)        # deep navy blue
@@ -47,7 +47,7 @@ def draw_eye_boxes(frame, lm) -> None:
 def main() -> None:
     if not SOUND_PATH.exists():
         print(f"Missing sound: {SOUND_PATH}")
-        print("Run `python make_beep.py` to generate a placeholder, or drop your own clip there.")
+        print("Drop a .wav/.mp3/.ogg clip there (pygame can't decode .m4a).")
         return
 
     cam = cv2.VideoCapture(0)
@@ -58,7 +58,7 @@ def main() -> None:
     watcher = GazeWatcher()
     sound = SoundLoop(SOUND_PATH)
     browser_triggered = False
-    browser_window_id = None
+    browser_driver = None
 
     try:
         while True:
@@ -82,15 +82,15 @@ def main() -> None:
             if state is State.DOOMSCROLLING:
                 sound.play()
                 if not browser_triggered:
-                    browser_window_id = open_mcdonalds_application()
+                    browser_driver = open_mcdonalds_application()
                     browser_triggered = True
                 draw_banner(frame, "not focused... applying to mcdonald's")
             else:
                 sound.stop()
                 if browser_triggered:
-                    close_application_window(browser_window_id)
+                    close_application_window(browser_driver)
                     browser_triggered = False
-                    browser_window_id = None
+                    browser_driver = None
                 if state is State.SUSPECT:
                     draw_banner(frame, "eyes up...")
 
@@ -99,7 +99,7 @@ def main() -> None:
                 break
     finally:
         sound.stop()
-        close_application_window(browser_window_id)
+        close_application_window(browser_driver)
         cam.release()
         cv2.destroyAllWindows()
 

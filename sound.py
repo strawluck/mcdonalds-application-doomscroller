@@ -1,33 +1,29 @@
 from __future__ import annotations
 
-import subprocess
 from pathlib import Path
+
+import pygame
 
 
 class SoundLoop:
-    """Loops a short clip via afplay for as long as play() keeps getting called.
+    """Loops a short clip for as long as play() keeps being called, using
+    pygame's mixer (cross-platform: macOS and Windows).
 
     Calling play() every frame while doomscrolling naturally re-triggers the
-    clip once the previous cycle finishes, giving a looping alarm effect
-    without needing a background thread.
+    clip once the previous cycle finishes, giving a looping alarm effect.
     """
 
     def __init__(self, sound_path: Path):
-        self.sound_path = sound_path.resolve()
-        self._proc: subprocess.Popen | None = None
+        pygame.mixer.init()
+        self._sound = pygame.mixer.Sound(str(sound_path.resolve()))
+        self._channel: pygame.mixer.Channel | None = None
 
     def play(self) -> None:
-        if self._proc is not None and self._proc.poll() is None:
+        if self._channel is not None and self._channel.get_busy():
             return  # still playing this cycle
-        self._proc = subprocess.Popen(
-            ["afplay", str(self.sound_path)],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        self._channel = self._sound.play()
 
     def stop(self) -> None:
-        if self._proc is None:
-            return
-        if self._proc.poll() is None:
-            self._proc.terminate()
-        self._proc = None
+        if self._channel is not None:
+            self._channel.stop()
+            self._channel = None
